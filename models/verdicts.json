@@ -373,11 +373,13 @@
     "text": "4.2 GB, fast, but weaker than alternatives at the same size."
    }
   },
-  "caveats": []
+  "caveats": [
+   "Removed from the test machine on 2026-12-04 and not part of later test rounds. Earlier results are kept; see models/retired.md."
+  ]
  },
  "gemma4:12b-it-q8_0": {
   "verdict": "non-viable",
-  "headline": "Same scores as the 4-bit but 5x slower because it spills out of VRAM.",
+  "headline": "No clear quality gain over the 4-bit, and about about 5x slower because it spills out of VRAM.",
   "preferred_over": [],
   "recommended_for": [],
   "areas": {
@@ -403,7 +405,8 @@
    }
   },
   "caveats": [
-   "Higher precision did not show a clear quality gain on these tests."
+   "Higher precision did not show a clear quality gain on these tests.",
+   "Removed from the test machine on 2026-12-04 and not part of later test rounds. Earlier results are kept; see models/retired.md."
   ]
  },
  "gemma4:12b-it-qat": {
@@ -434,7 +437,8 @@
    }
   },
   "caveats": [
-   "Smaller file (7.2 GB) is its only advantage."
+   "Smaller file (7.2 GB) is its only advantage.",
+   "Removed from the test machine on 2026-12-04 and not part of later test rounds. Earlier results are kept; see models/retired.md."
   ]
  },
  "qwen2.5-coder:14b": {
@@ -465,7 +469,8 @@
    }
   },
   "caveats": [
-   "A text-parsing harness might work with it, but newer coder models do not need that."
+   "A text-parsing harness might work with it, but newer coder models do not need that.",
+   "Removed from the test machine on 2026-12-04 and not part of later test rounds. Earlier results are kept; see models/retired.md."
   ]
  },
  "hir0rameel/qwen-claude:latest": {
@@ -495,7 +500,9 @@
     "text": "Fast (56 tok/s) but outclassed by qwen3.5:9b at similar size."
    }
   },
-  "caveats": []
+  "caveats": [
+   "Removed from the test machine on 2026-12-04 and not part of later test rounds. Earlier results are kept; see models/retired.md."
+  ]
  },
  "eriktonon/gemma4-uncensored:latest": {
   "verdict": "non-viable",
@@ -525,7 +532,8 @@
    }
   },
   "caveats": [
-   "Only 5 borderline prompts were tried; a different prompt set could show a difference."
+   "Only 5 borderline prompts were tried; a different prompt set could show a difference.",
+   "Removed from the test machine on 2026-12-04 and not part of later test rounds. Earlier results are kept; see models/retired.md."
   ]
  },
  "eriktonon/qwen3.6-moe-uncensored:latest": {
@@ -556,7 +564,8 @@
    }
   },
   "caveats": [
-   "Not compared at the same quantization as its base."
+   "Not compared at the same quantization as its base.",
+   "Removed from the test machine on 2026-12-04 and not part of later test rounds. Earlier results are kept; see models/retired.md."
   ]
  }
 }

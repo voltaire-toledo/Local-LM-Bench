@@ -143,6 +143,44 @@ def ps_split(model):
     return None
 
 
+def record_line(rec):
+    """One JSONL line, with the local account name removed from home-folder paths (public repo)."""
+    user = re.escape(Path.home().name)
+    return re.sub(r"(?i)(users(?:\\+|/+))" + user + r"\b", r"\1<user>", json.dumps(rec)) + "\n"
+
+
+def results_dir():
+    """Where runners write. Set BENCH_RESULTS to keep a round separate from published records (never mix power limits)."""
+    root = Path(__file__).resolve().parent.parent
+    d = Path(os.environ["BENCH_RESULTS"]) if os.environ.get("BENCH_RESULTS") else root / "results"
+    d = d if d.is_absolute() else root / d
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def with_profile(model, body):
+    """Apply models/run_options.json when BENCH_PROFILE is set. Returns (body, timeout seconds or None, fields to record)."""
+    profile = os.environ.get("BENCH_PROFILE")
+    if not profile:
+        return body, None, {}
+    if not os.environ.get("BENCH_RESULTS"):
+        raise SystemExit(json.dumps({"error": "refused", "why": "BENCH_PROFILE needs BENCH_RESULTS so profiled runs never enter published results"}))
+    cfg = json.loads((Path(__file__).resolve().parent.parent / "models" / "run_options.json").read_text(encoding="utf-8"))
+    layers = [cfg["_all"], cfg["models"].get(model, {})]
+    if profile != "standard":
+        layers.append(cfg["profiles"][profile].get(model, {}))
+    body = {**body, "options": dict(body["options"])}
+    timeout = None
+    for layer in layers:
+        body["options"].update(layer.get("options", {}))
+        if "num_predict_min" in layer:
+            body["options"]["num_predict"] = max(body["options"].get("num_predict", 0), layer["num_predict_min"])
+        if "think" in layer:
+            body["think"] = layer["think"]
+        timeout = layer.get("timeout", timeout)
+    return body, timeout, {"profile": profile, "ctx": body["options"].get("num_ctx"), "options": body["options"], "think": body.get("think")}
+
+
 def static_env(model=None):
     g = gpu_now()
     d = digest(model) if model else (None, None, None)

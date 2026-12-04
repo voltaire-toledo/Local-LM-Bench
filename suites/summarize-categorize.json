@@ -1,6 +1,6 @@
 {
  "suite": "summarize-categorize",
- "version": "1.0",
+ "version": "1.2",
  "category": "documents",
  "objective": "Condense and sort real-looking documents: accurate categorization of tickets, and executive summaries that keep the key facts, stay short and invent nothing.",
  "defaults": {
@@ -239,8 +239,8 @@
    ],
    "forbidden": [
     "five tags",
-    "1 (july|august)",
-    "fines?"
+    "\\b1 (july|august)",
+    "\\bfines?\\b"
    ]
   },
   {
@@ -289,5 +289,5 @@
    ]
   }
  ],
- "hash": "e50a0b211888"
+ "hash": "5439b564ceb2"
 }

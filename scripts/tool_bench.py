@@ -134,6 +134,7 @@ VARIANTS = {"none": "", "grounded": "You are an agent with tools. Use a tool whe
 
 def run_task(model, task, ctx, variant):
     wd = Path(tempfile.mkdtemp(prefix="toolbench_"))
+    sent = {}
     try:
         for rel, txt in task.get("setup", {}).items():
             p = wd / rel; p.parent.mkdir(parents=True, exist_ok=True); p.write_text(txt, encoding="utf-8")
@@ -142,8 +143,9 @@ def run_task(model, task, ctx, variant):
         t0 = time.time()
         while steps < MAX_STEPS:
             steps += 1
-            r = api({"model": model, "messages": msgs, "tools": TOOLS, "stream": False, "think": False,
+            body, limit, sent = bench_env.with_profile(model, {"model": model, "messages": msgs, "tools": TOOLS, "stream": False, "think": False,
                      "options": {"num_ctx": ctx, "temperature": 0, "num_predict": 1500}})
+            r = api(body, limit or 900)
             m = r["message"]; toks += r.get("eval_count", 0)
             msgs.append({k: v for k, v in m.items() if k in ("role", "content", "tool_calls")})
             tcs = m.get("tool_calls") or []
@@ -160,10 +162,12 @@ def run_task(model, task, ctx, variant):
             ok = bool(task["check"](calls, final, wd))
         except Exception as e:  # noqa
             ok, err = False, f"check_error {e}"
-        return {"pass": ok, "steps": steps, "calls": calls, "validity": valid, "tokens": toks, "secs": round(time.time() - t0, 1), "final": final[:3000], "err": err, "prompt_tokens_last": r.get("prompt_eval_count"), "done_reason": r.get("done_reason")}
+        return {"pass": ok, "steps": steps, "calls": calls, "validity": valid, "tokens": toks, "secs": round(time.time() - t0, 1), "final": final[:3000], "err": err, "prompt_tokens_last": r.get("prompt_eval_count"), "done_reason": r.get("done_reason"), **sent}
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="ignore")[:200]
-        return {"pass": False, "err": f"http {e.code}: {body}", "no_tool_support": "tool" in body.lower()}
+        return {"pass": False, "err": f"http {e.code}: {body}", "no_tool_support": "tool" in body.lower(), **sent}
+    except TimeoutError as e:  # the model was too slow; a lost connection still stops the run
+        return {"pass": False, "err": f"timeout: {e}"[:200], **sent}
     finally:
         shutil.rmtree(wd, ignore_errors=True)
 
@@ -174,7 +178,7 @@ def main():
     ap.add_argument("--only", default=""); ap.add_argument("--variant", default="none")
     a = ap.parse_args()
     only = [x for x in a.only.split(",") if x]
-    out = ROOT / "results" / "toolruns.jsonl"
+    out = bench_env.results_dir() / "toolruns.jsonl"
     for model in a.models.split(","):
         for t in TASKS:
             if only and not any(t["id"].startswith(o) for o in only):
@@ -182,7 +186,7 @@ def main():
             res = run_task(model, t, a.ctx, a.variant)
             rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "model": model, "id": t["id"], "variant": a.variant, "ctx": a.ctx, "env": bench_env.static_env(model), "split": bench_env.ps_split(model), **res}
             with out.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(rec) + "\n")
+                f.write(bench_env.record_line(rec))
             print(model, t["id"], "PASS" if res["pass"] else "FAIL", res.get("steps"), res.get("validity"), res.get("err") or "", flush=True)
             if res.get("no_tool_support"):
                 break

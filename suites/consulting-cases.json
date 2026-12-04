@@ -1,6 +1,6 @@
 {
  "suite": "consulting-cases",
- "version": "1.0",
+ "version": "1.1",
  "category": "reasoning",
  "objective": "Structured reasoning in unfamiliar industries: a clear breakdown, stated assumptions and risks, a recommendation, and correct numbers where the case is computable. Automatic scores are a structural proxy; depth still needs a human read.",
  "defaults": {

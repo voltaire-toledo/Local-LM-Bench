@@ -1,0 +1,51 @@
+{
+ "_note": "Per-model request settings, applied only when BENCH_PROFILE is set (v2 rounds).",
+ "_all": {
+  "options": {
+   "seed": 1,
+   "temperature": 0,
+   "repeat_penalty": 1.0,
+   "presence_penalty": 0,
+   "frequency_penalty": 0
+  }
+ },
+ "models": {
+  "hf.co/unsloth/Inkling-2-Mini-GGUF:UD-Q2_K_XL": {
+   "num_predict_min": 16000,
+   "timeout": 2400,
+   "options": {
+    "num_ctx": 32768,
+    "stop": [
+     "<|content_model_end_sampling|>",
+     "<|message_user|>"
+    ]
+   }
+  },
+  "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q2_K_L": {
+   "num_predict_min": 16000,
+   "timeout": 2400,
+   "options": {
+    "num_ctx": 32768
+   }
+  },
+  "gpt-oss:20b": {
+   "num_predict_min": 16000,
+   "timeout": 2400,
+   "options": {
+    "num_ctx": 32768
+   },
+   "think": "low"
+  }
+ },
+ "profiles": {
+  "vendor": {
+   "hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q2_K_L": {
+    "options": {
+     "temperature": 0.1,
+     "top_k": 50,
+     "repeat_penalty": 1.05
+    }
+   }
+  }
+ }
+}

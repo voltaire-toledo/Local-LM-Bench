@@ -4,7 +4,7 @@ Usage: python suite_runner.py --suite code-languages,consulting-cases --models a
 Scoring types: run_code (real execution, sandboxed temp dir, denylist guard), labels, checklist, case, planted.
 Every record carries suite version + hash, environment (power limit, digest...), speed and split.
 """
-import argparse, json, random, re, shutil, subprocess, sys, tempfile, time, urllib.request
+import argparse, json, random, re, shutil, subprocess, sys, tempfile, time, unicodedata, urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -12,17 +12,20 @@ import bench_env  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 SUITES = ROOT / "suites"
-OUT = ROOT / "results" / "suites.jsonl"
+OUT = bench_env.results_dir() / "suites.jsonl"
 AHK = next((p for p in (r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe", r"C:\Program Files\AutoHotkey\v2\AutoHotkey.exe") if Path(p).exists()), None)
 DANGER = re.compile(r"(?i)(remove-item|\brmdir\b|\brd\s|\bdel\s|format-volume|invoke-(webrequest|restmethod|expression)|\biex\b|start-process|set-itemproperty|new-psdrive|downloadstring|os/exec|net/http|\"syscall\"|os\.remove|ioutil|std::process|std::fs|std::net|filedelete|dirdelete|\brun\(|runwait|dllcall|regwrite|regdelete|urldownloadtofile|\.exec\()")
 
 
-def chat(model, prompt, d, timeout=900):
+def chat(model, prompt, d, timeout=900, sent=None):
     oss = model.startswith("gpt-oss")  # reasoning cannot be switched off; use low effort and a larger output budget
     body = {"model": model, "messages": [{"role": "user", "content": prompt}], "stream": False, "think": "low" if oss else d.get("think", False),
             "options": {"num_ctx": d["num_ctx"], "temperature": d["temperature"], "seed": d["seed"], "num_predict": d["num_predict"] * (3 if oss else 1)}}
+    body, limit, used = bench_env.with_profile(model, body)
+    if sent is not None:
+        sent.update(used)
     req = urllib.request.Request(bench_env.API + "/api/chat", json.dumps(body).encode(), {"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as r:
+    with urllib.request.urlopen(req, timeout=limit or timeout) as r:
         return json.load(r)
 
 
@@ -92,13 +95,28 @@ def first_json(text):
 
 
 def score_labels(task, text):
-    got = first_json(text) or {}
+    got = first_json(plain(text)) or {}
     wrong = [t["id"] for t in task["tickets"] if str(got.get(t["id"], "")).strip().lower() != t["label"]]
     return len(task["tickets"]) - len(wrong), len(task["tickets"]), {"wrong": wrong, "invalid": [k for k, v in got.items() if str(v).lower() not in task["labels"]][:8]}
 
 
+MONTHS = "january|february|march|april|may|june|july|august|september|october|november|december"
+
+
+def plain(text):
+    """Treat typographic spaces, hyphens and apostrophes as their plain forms before matching text."""
+    t = unicodedata.normalize("NFKC", text)
+    return t.translate({**{c: "-" for c in range(0x2010, 0x2016)}, 0x2212: "-", 0x2018: "'", 0x2019: "'"})
+
+
+def day_month(low):
+    """Write dates as '1 june' so that 'June 1' and '1st June' score the same."""
+    low = re.sub(r"\b(\d{1,2})(?:st|nd|rd|th)\b(?:\s+of\b)?", r"\1", low)
+    return re.sub(r"\b(" + MONTHS + r")\s+(\d{1,2})\b", r"\2 \1", low)
+
+
 def score_checklist(task, text):
-    low = text.lower()
+    low = day_month(plain(text).lower())
     hits = sum(1 for g in task["facts"] if any(s in low for s in g))
     bad = [p for p in task["forbidden"] if re.search(p, low)]
     words = len(text.split())
@@ -112,13 +130,15 @@ def num_after(text, key):
 
 
 def score_case(task, text):
+    text = plain(text)
     pts, mx, det = 0, 0, {}
     for c in task["checks"]:
         n = len(re.findall(c["re"], text, re.I | re.M))
         ok = n >= c["min"]
         pts += ok; mx += 1; det[c["name"]] = ok
     hit = sum(1 for g in task["frameworks"] if any(s in text.lower() for s in g))
-    pts += min(3, hit); mx += 3; det["frameworks"] = hit
+    top = min(3, len(task["frameworks"]))  # a case with one framework group can earn only one point
+    pts += min(top, hit); mx += top; det["frameworks"] = hit
     if task.get("numeric"):
         v = num_after(text, task["numeric"]["pattern"])
         ok = v is not None and task["numeric"]["low"] <= v <= task["numeric"]["high"]
@@ -186,11 +206,13 @@ def main():
             for t in spec["tasks"]:
                 if a.only and not t["id"].startswith(a.only):
                     continue
+                if t.get("lang") == "rust" and not shutil.which("rustc"):
+                    continue  # no toolchain: do not spend model time
                 prompt = planted_prompt(t) if t["type"] == "planted" else t["prompt"]
                 rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "suite": sname, "version": spec["version"], "hash": spec["hash"], "task": t["id"], "model": model, "ctx": d["num_ctx"], "env": bench_env.static_env(model)}
                 try:
                     t0 = time.time()
-                    r = chat(model, prompt, d)
+                    r = chat(model, prompt, d, sent=rec)
                     text = r.get("message", {}).get("content", "")
                     typ = t["type"]
                     pts, mx, det = (run_code(t, text) if typ == "run_code" else score_labels(t, text) if typ == "labels" else score_checklist(t, text) if typ == "checklist"
@@ -202,7 +224,7 @@ def main():
                 except Exception as e:  # noqa
                     rec["error"] = str(e)[:300]
                 with OUT.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(rec) + "\n")
+                    f.write(bench_env.record_line(rec))
                 print(model, sname, t["id"], rec.get("score"), "/", rec.get("max"), rec.get("error", ""), flush=True)
         subprocess.run(["ollama", "stop", model], capture_output=True)
 

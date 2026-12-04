@@ -33,6 +33,8 @@ How to read a verdict:
 | hold | Inconclusive; one more targeted test, then keep or retire |
 | non-viable | Retired from future runs to save time and electricity |
 
+Which models were retired, when and why: [models/retired.md](models/retired.md).
+
 Everything is a small test set: one task is worth a big step. Use the results to build a shortlist, then test the shortlist on your own work.
 
 # The benchmark tests
@@ -63,6 +65,8 @@ Still to come: Go, Rust, PowerShell and AutoHotkey, summarizing and categorizing
 Every result also records the power limit, model digest and quantization, harness version, prompt hash and what else was using the GPU. More on the [hardware page](https://llm-bench.voltol.com/hardware/).
 
 # The local models
+
+Models tested to date. Several have since been retired and get no new results: both extra `gemma4:12b` builds (q8_0, QAT), `qwen2.5-coder:14b`, `granite4:7b-a1b-h`, both "uncensored" builds and `hir0rameel/qwen-claude`. See [models/retired.md](models/retired.md).
 
 | Model | Key specs | Why it is here |
 |---|---|---|

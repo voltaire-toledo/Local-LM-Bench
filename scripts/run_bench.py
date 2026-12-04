@@ -94,7 +94,7 @@ def main():
     ap.add_argument("--num-predict", type=int, default=1500)
     a = ap.parse_args()
     cfg = json.loads((ROOT / "prompts" / "prompts.json").read_text(encoding="utf-8"))
-    out = ROOT / "results" / "runs.jsonl"
+    out = bench_env.results_dir() / "runs.jsonl"
     only = [x for x in a.only.split(",") if x]
     for model in a.models.split(","):
         for p in cfg["prompts"]:
@@ -111,8 +111,10 @@ def main():
                     msgs.append({"role": "user", "content": expand(p["prompt"])})
                     rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "model": model, "id": p["id"], "suite": p["suite"], "variant": var, "ctx": a.ctx, "rep": rep}
                     try:
-                        r = api("/api/chat", {"model": model, "messages": msgs, "stream": False, "think": False,
+                        body, limit, sent = bench_env.with_profile(model, {"model": model, "messages": msgs, "stream": False, "think": False,
                                               "options": {"num_ctx": a.ctx, "temperature": 0, "num_predict": a.num_predict}})
+                        rec.update(sent)
+                        r = api("/api/chat", body, limit or 900)
                         text = r.get("message", {}).get("content", "")
                         ps = [x for x in subprocess.run(["ollama", "ps"], capture_output=True, text=True).stdout.splitlines() if x.split() and x.split()[0] == model]
                         rec.update({
@@ -128,7 +130,7 @@ def main():
                     except Exception as e:  # noqa
                         rec["error"] = str(e)[:300]
                     with out.open("a", encoding="utf-8") as f:
-                        f.write(json.dumps(rec) + "\n")
+                        f.write(bench_env.record_line(rec))
                     print(model, p["id"], var, rec.get("gen_tps"), rec.get("result", rec.get("error")), flush=True)
         subprocess.run(["ollama", "stop", model], capture_output=True)
 

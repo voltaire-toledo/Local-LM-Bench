@@ -216,12 +216,12 @@ sc_tasks = [
      "forbidden": [r"(?<!no )(?<!not )data (was|were) lost", r"security (breach|incident)|attack", r"(was|were|been) rolled back"]},
     {"id": "summarize-policy", "type": "checklist", "max_words": 120, "prompt": SUM + DOC2,
      "facts": [["owner"], ["cost-center", "cost center"], ["data-class", "data class"], ["1 june"], ["1 september"], ["production"], ["31 august"], ["90 days"], ["23 percent", "23%"], ["410,000", "410k"]],
-     "forbidden": [r"five tags", r"1 (july|august)", r"fines?"]},
+     "forbidden": [r"five tags", r"\b1 (july|august)", r"\bfines?\b"]},
     {"id": "summarize-meeting", "type": "checklist", "max_words": 120, "prompt": SUM + DOC3,
      "facts": [["1.31"], ["22 april"], ["deprecated"], ["12 percent", "12%"], ["18,000", "18k"], ["reserved"], ["spot"], ["documentation"], ["four weeks", "4 weeks"], ["licens"]],
      "forbidden": [r"all (ci )?(pipelines|runners)", r"monitoring migration (is |was )?(complete|done|finished)"]},
 ]
-save("summarize-categorize", "1.0", "documents", "Condense and sort real-looking documents: accurate categorization of tickets, and executive summaries that keep the key facts, stay short and invent nothing.", sc_tasks)
+save("summarize-categorize", "1.2", "documents", "Condense and sort real-looking documents: accurate categorization of tickets, and executive summaries that keep the key facts, stay short and invent nothing.", sc_tasks)
 
 # ---------------------------------------------------------------- consulting cases
 STRUCT = [("structure", r"(?m)^\s*(\d+[.)]|[-*]|#{1,4})\s+\S", 5), ("assumptions", r"assum", 1), ("risks", r"\brisk", 1), ("recommendation", r"recommend|next step|propose", 1), ("hypothesis", r"hypothes", 1)]
@@ -241,7 +241,7 @@ case_tasks = [
 ]
 for t in case_tasks:
     t["checks"] = [{"name": n, "re": r, "min": m} for n, r, m in STRUCT]
-save("consulting-cases", "1.0", "reasoning", "Structured reasoning in unfamiliar industries: a clear breakdown, stated assumptions and risks, a recommendation, and correct numbers where the case is computable. Automatic scores are a structural proxy; depth still needs a human read.", case_tasks)
+save("consulting-cases", "1.1", "reasoning", "Structured reasoning in unfamiliar industries: a clear breakdown, stated assumptions and risks, a recommendation, and correct numbers where the case is computable. Automatic scores are a structural proxy; depth still needs a human read.", case_tasks)
 
 # ---------------------------------------------------------------- planted patterns
 pp_tasks = [{"id": f"planted-{w}w-s{s}", "type": "planted", "weeks": w, "seed": s} for w in (104, 156) for s in (1, 2)]
