@@ -66,7 +66,7 @@ Every result also records the power limit, model digest and quantization, harnes
 
 # The local models
 
-Models tested to date. Several have since been retired and get no new results: both extra `gemma4:12b` builds (q8_0, QAT), `qwen2.5-coder:14b`, `granite4:7b-a1b-h`, both "uncensored" builds and `hir0rameel/qwen-claude`. See [models/retired.md](models/retired.md).
+Models tested to date. Several have since been retired and get no new results: both extra `gemma4:12b` builds (q8_0, QAT), `qwen2.5-coder:14b`, `qwen3-coder:30b`, `granite4:7b-a1b-h`, `granite4:32b-a9b-h`, `nemotron-3.5-lightning`, both "uncensored" builds and `hir0rameel/qwen-claude`. Two `LFM2.5` builds tried in the new rounds were also retired. See [models/retired.md](models/retired.md).
 
 | Model | Key specs | Why it is here |
 |---|---|---|

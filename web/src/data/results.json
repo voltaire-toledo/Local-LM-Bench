@@ -1,6 +1,6 @@
 {
  "schema": 3,
- "generated": "2026-12-04",
+ "generated": "2026-12-05",
  "hardware": {
   "win-rtx3060-12g": {
    "label": "Windows PC, RTX 3060 12 GB, 128 GB RAM",
@@ -965,7 +965,7 @@
    "viable": null,
    "report": {
     "verdict": "non-viable",
-    "headline": "No clear quality gain over the 4-bit, and about about 5x slower because it spills out of VRAM.",
+    "headline": "No clear quality gain over the 4-bit, and about 5x slower because it spills out of VRAM.",
     "preferred_over": [],
     "recommended_for": [],
     "areas": {
@@ -2272,13 +2272,10 @@
     ]
    },
    "report": {
-    "verdict": "viable",
-    "headline": "Provisional: perfect on tool calling, untested elsewhere; huge context at tiny cache cost.",
+    "verdict": "non-viable",
+    "headline": "Retired: good on tools and summaries, but nothing set it apart in the second round.",
     "preferred_over": [],
-    "recommended_for": [
-     "Long-document ingestion (to be verified)",
-     "Tool-calling agents"
-    ],
+    "recommended_for": [],
     "areas": {
      "apps": {
       "level": "measured",
@@ -2305,7 +2302,7 @@
      }
     },
     "caveats": [
-     "Score is partial: only tool calling has been measured."
+     "Removed from the test machine on 2026-12-05 and not part of later test rounds. Earlier results are kept; see models/retired.md."
     ]
    },
    "specs": {
@@ -3368,12 +3365,10 @@
     ]
    },
    "report": {
-    "verdict": "hold",
-    "headline": "Keep for one long-context test only; otherwise middling.",
+    "verdict": "non-viable",
+    "headline": "Retired: tied for best on tools in the second round, but trailed on other languages and summaries.",
     "preferred_over": [],
-    "recommended_for": [
-     "Very long context experiments (1M advertised, about 0.9 GB cache at 128k)"
-    ],
+    "recommended_for": [],
     "areas": {
      "apps": {
       "level": "measured",
@@ -3400,7 +3395,7 @@
      }
     },
     "caveats": [
-     "Drop if the long-context test does not stand out."
+     "Removed from the test machine on 2026-12-05 and not part of later test rounds. Earlier results are kept; see models/retired.md."
     ]
    },
    "specs": {
@@ -3784,12 +3779,10 @@
     ]
    },
    "report": {
-    "verdict": "hold",
-    "headline": "Code quality unmeasured; tool calls came out as text and its cache is large.",
+    "verdict": "non-viable",
+    "headline": "Retired: a coder-tuned model that did not lead on code or tool calling in the second round.",
     "preferred_over": [],
-    "recommended_for": [
-     "Run the code suite once, then decide"
-    ],
+    "recommended_for": [],
     "areas": {
      "apps": {
       "level": "measured",
@@ -3816,7 +3809,8 @@
      }
     },
     "caveats": [
-     "Tool-call format issue may be a runtime/template mismatch, not the model."
+     "Tool-call format issue may be a runtime/template mismatch, not the model.",
+     "Removed from the test machine on 2026-12-05 and not part of later test rounds. Earlier results are kept; see models/retired.md."
     ]
    },
    "specs": {

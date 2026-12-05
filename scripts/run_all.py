@@ -14,9 +14,9 @@ ROOT = Path(__file__).resolve().parent.parent
 S = ROOT / "scripts"
 UD = "hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M"
 MODELS = ["gemma4:12b-it-q4_K_M", "qwen3.5:9b", "gemma4:26b-a4b-it-qat", "laguna-xs-2.1:q4_K_M", "qwen3.6:35b-a3b-q4_K_M", UD,
-          "granite4:32b-a9b-h", "nemotron-3.5-lightning:30b-a3b", "qwen3-coder:30b-a3b-q4_K_M", "gpt-oss:20b"]
+          "gpt-oss:20b"]
 SVG_MODELS = ["gemma4:12b-it-q4_K_M", "laguna-xs-2.1:q4_K_M", "qwen3.6:35b-a3b-q4_K_M", "qwen3.5:9b"]
-NEED_MAIN = ["granite4:32b-a9b-h", "qwen3-coder:30b-a3b-q4_K_M", UD]
+NEED_MAIN = [UD]
 SUITES = "code-languages,summarize-categorize,consulting-cases,planted-patterns"
 PY = sys.executable
 
