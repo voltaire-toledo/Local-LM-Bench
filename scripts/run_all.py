@@ -12,18 +12,16 @@ import bench_env as be  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 S = ROOT / "scripts"
-UD = "hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M"
-MODELS = ["gemma4:12b-it-q4_K_M", "qwen3.5:9b", "gemma4:26b-a4b-it-qat", "laguna-xs-2.1:q4_K_M", "qwen3.6:35b-a3b-q4_K_M", UD,
+NEED_MAIN = []  # models that still lack the main quality set
+MODELS = ["gemma4:12b-it-q4_K_M", "qwen3.5:9b", "gemma4:26b-a4b-it-qat", "laguna-xs-2.1:q4_K_M", "qwen3.6:35b-a3b-q4_K_M",
           "gpt-oss:20b"]
 SVG_MODELS = ["gemma4:12b-it-q4_K_M", "laguna-xs-2.1:q4_K_M", "qwen3.6:35b-a3b-q4_K_M", "qwen3.5:9b"]
-NEED_MAIN = [UD]
 SUITES = "code-languages,summarize-categorize,consulting-cases,planted-patterns"
 PY = sys.executable
 
 
 def steps():
-    out = [("tool-calling " + UD, [PY, str(S / "tool_bench.py"), "--models", UD]),
-           ("speed-sweep " + UD, [PY, str(S / "speed_sweep.py"), "--label", "110W", "--models", UD, "--ctx", "16384,32768,65536", "--repeats", "3"])]
+    out = []
     for m in NEED_MAIN:
         out.append(("main-quality " + m, [PY, str(S / "run_bench.py"), "--models", m, "--ctx", "16384", "--variants", "none,grounded,context"]))
     out.append(("images core", [PY, str(S / "image_bench.py"), "--models", "zimage,flux2klein,sdxl", "--tests", "logo-png,carousel,folder-icon"]))

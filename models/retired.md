@@ -29,5 +29,6 @@ None of these led the second round outright on any measure (`results/v2/`, 115 W
 | `qwen3-coder:30b-a3b-q4_K_M` | 7/9 | 6/9 | 9/12 | 50/54 | A coder-tuned model that did not lead on code; two tool tasks failed and the Terraform task failed all three times. |
 | `granite4:32b-a9b-h` | 9/9 | 6/9 | 9/12 | 52/54 | Good on tools and summaries, but the Terraform task failed all three times and nothing set it apart. |
 | `hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q2_K_L` | 8/9 and 8/9 | 6/9 and 6/9 | 9/12 and 8/12 | 49/54 and 52/54 | Scores given for the standard and vendor sampling settings. It also passed no step of the effective context test under either. It has no page on the site. See `docs/model-reviews-v2.md`. |
+| `hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | 9/9 | 9/9 | 10/12 | 52/54 | Redundant: the same four totals as `qwen3.6:35b-a3b-q4_K_M`, which is kept because it also has effective context test results. The Unsloth build was not put through that test. |
 
 Models with a "hold" verdict that are not listed here are still active.

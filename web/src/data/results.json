@@ -1,6 +1,6 @@
 {
  "schema": 3,
- "generated": "2026-12-05",
+ "generated": "2026-12-06",
  "hardware": {
   "win-rtx3060-12g": {
    "label": "Windows PC, RTX 3060 12 GB, 128 GB RAM",
@@ -2689,7 +2689,16 @@
      }
     ]
    },
-   "report": null,
+   "report": {
+    "verdict": "non-viable",
+    "headline": "Retired: same second-round totals as the official qwen3.6:35b build, which is kept.",
+    "preferred_over": [],
+    "recommended_for": [],
+    "areas": {},
+    "caveats": [
+     "Removed from the test machine on 2026-12-05 and not part of later test rounds. Earlier results are kept; see models/retired.md."
+    ]
+   },
    "specs": null,
    "sources": null,
    "family": null,
