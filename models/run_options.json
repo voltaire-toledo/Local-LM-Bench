@@ -45,6 +45,26 @@
      "top_k": 50,
      "repeat_penalty": 1.05
     }
+   },
+   "qwen3.6:35b-a3b-UD-IQ4_XS-llamacpp": {
+    "_note": "Lead's llama-server flags, 2026-12-10 (Qwen non-thinking recommendation).",
+    "options": {
+     "temperature": 0.7,
+     "top_p": 0.8,
+     "top_k": 20,
+     "min_p": 0,
+     "presence_penalty": 1.5
+    }
+   },
+   "qwen3.6:35b-a3b-UD-IQ4_XS-lmstudio": {
+    "_note": "Lead's llama-server flags, 2026-12-10 (Qwen non-thinking recommendation).",
+    "options": {
+     "temperature": 0.7,
+     "top_p": 0.8,
+     "top_k": 20,
+     "min_p": 0,
+     "presence_penalty": 1.5
+    }
    }
   }
  }

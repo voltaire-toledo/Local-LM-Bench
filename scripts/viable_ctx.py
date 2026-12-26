@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bench_env as be  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "results" / "viable.jsonl"
+OUT = be.results_dir() / "viable.jsonl"  # results/ unless BENCH_RESULTS is set
 CITIES = ["Oslo", "Lima", "Pune", "Cork", "Graz", "Kyiv", "Cebu", "Baku", "Ghent", "Salta", "Tartu", "Porto", "Sofia", "Quito", "Hanoi", "Lagos"]
 TEAMS = ["Alder", "Birch", "Cedar", "Dune", "Ember", "Fjord", "Grove", "Harbor", "Iris", "Juno", "Kestrel", "Lumen"]
 
@@ -46,14 +46,14 @@ def ask(model, prompt, ctx, timeout):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", required=True)
-    ap.add_argument("--sizes", default="8192,16384,32768,65536,131072")
+    ap.add_argument("--sizes", default="32768,65536,131072")
     ap.add_argument("--min-tps", type=float, default=15)
     ap.add_argument("--max-seconds", type=float, default=180)
     ap.add_argument("--no-stop", action="store_true")
     a = ap.parse_args()
     for model in a.models.split(","):
         for ctx in [int(x) for x in a.sizes.split(",")]:
-            subprocess.run(["ollama", "stop", model], capture_output=True)
+            be.unload(model)
             time.sleep(2)
             prompt, codes, largest = build(ctx, seed=ctx)
             rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "model": model, "ctx": ctx, "env": be.static_env(model), "baseline_vram_mib": be.gpu_now().get("vram_mib"), "other_gpu_procs": be.gpu_procs()}
@@ -86,11 +86,11 @@ def main():
             except Exception as e:  # noqa
                 rec.update({"error": str(e)[:300], "viable": False, "wall_s": round(time.time() - t0, 1)})
             with OUT.open("a", encoding="utf-8") as f:
-                f.write(json.dumps(rec) + "\n")
+                f.write(be.record_line(rec))
             print(model, ctx, "viable" if rec.get("viable") else "NOT viable", rec.get("score"), rec.get("gen_tps"), rec.get("wall_s"), rec.get("error", ""), flush=True)
             if not rec.get("viable") and not a.no_stop:
                 break
-        subprocess.run(["ollama", "stop", model], capture_output=True)
+        be.unload(model)
 
 
 if __name__ == "__main__":

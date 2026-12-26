@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Review: Top 10 Claude Code Plugins — A Critical Look</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --bg-alt: #f6f8fa;
+    --bg-card: #ffffff;
+    --text: #1a1a2e;
+    --text-muted: #555770;
+    --accent: #4f46e5;
+    --accent-light: #eef2ff;
+    --border: #e2e4ea;
+    --green: #16a34a;
+    --green-bg: #f0fdf4;
+    --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --red: #dc2626;
+    --red-bg: #fef2f2;
+    --shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 12px rgba(0,0,0,0.08);
+    --radius: 10px;
+    --max-w: 900px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1117;
+      --bg-alt: #1a1c25;
+      --bg-card: #1e2029;
+      --text: #e4e4ed;
+      --text-muted: #9a9ab0;
+      --accent: #818cf8;
+      --accent-light: #1e1b4b;
+      --border: #2e3040;
+      --green: #4ade80;
+      --green-bg: #052e16;
+      --amber: #fbbf24;
+      --amber-bg: #451a03;
+      --red: #f87171;
+      --red-bg: #450a0a;
+      --shadow: 0 1px 3px rgba(0,0,0,0.3);
+      --shadow-lg: 0 4px 12px rgba(0,0,0,0.4);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 16px;
+  }
+
+  a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+  a:hover { text-decoration-thickness: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 3px; }
+
+  .skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    background: var(--accent);
+    color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: var(--radius);
+    z-index: 100;
+    font-weight: 600;
+  }
+  .skip-link:focus {
+    top: 1rem;
+  }
+
+  header {
+    background: var(--bg-alt);
+    border-bottom: 1px solid var(--border);
+    padding: 2.5rem 1.5rem 2rem;
+  }
+
+  .container {
+    max-width: var(--max-w);
+    margin: 0 auto;
+  }
+
+  .badge {
+    display: inline-block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 0.25rem 0.75rem;
+    border-radius: 999px;
+    margin-bottom: 1rem;
+  }
+  .badge--review { background: var(--accent-light); color: var(--accent); }
+
+  h1 {
+    font-size: clamp(1.5rem, 4vw, 2.25rem);
+    line-height: 1.2;
+    margin-bottom: 0.5rem;
+    letter-spacing: -0.02em;
+  }
+
+  .subtitle {
+    color: var(--text-muted);
+    font-size: 1.05rem;
+    max-width: 640px;
+  }
+
+  main {
+    padding: 2rem 1.5rem 4rem;
+  }
+
+  section {
+    margin-bottom: 3rem;
+  }
+
+  h2 {
+    font-size: clamp(1.2rem, 3vw, 1.5rem);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--border);
+    letter-spacing: -0.01em;
+  }
+
+  h3 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  p { margin-bottom: 1rem; }
+
+  .summary-box {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    box-shadow: var(--shadow);
+  }
+
+  .claims-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 600px) {
+    .claims-grid { grid-template-columns: 1fr 1fr; }
+  }
+
+  .claim-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    box-shadow: var(--shadow);
+  }
+
+  .claim-card--verified { border-left: 4px solid var(--green); }
+  .claim-card--partial { border-left: 4px solid var(--amber); }
+  .claim-card--unverifiable { border-left: 4px solid var(--red); }
+
+  .claim-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 0.5rem;
+    display: inline-block;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+  }
+  .claim-label--verified { background: var(--green-bg); color: var(--green); }
+  .claim-label--partial { background: var(--amber-bg); color: var(--amber); }
+  .claim-label--unverifiable { background: var(--red-bg); color: var(--red); }
+
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    min-width: 700px;
+  }
+
+  thead { background: var(--bg-alt); }
+
+  th {
+    text-align: left;
+    padding: 0.75rem 1rem;
+    font-weight: 700;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    border-bottom: 2px solid var(--border);
+    white-space: nowrap;
+  }
+
+  td {
+    padding: 0.7rem 1rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+
+  tbody tr:hover { background: var(--accent-light); }
+
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 0.15rem 0.5rem;
+    border-radius: 4px;
+    white-space: nowrap;
+  }
+  .tag--cli { background: var(--green-bg); color: var(--green); }
+  .tag--mcp { background: var(--amber-bg); color: var(--amber); }
+  .tag--skill { background: var(--accent-light); color: var(--accent); }
+  .tag--framework { background: var(--red-bg); color: var(--red); }
+  .tag--app { background: var(--bg-alt); color: var(--text-muted); }
+
+  .verdict-box {
+    background: var(--bg-card);
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .verdict-box h2 {
+    border-bottom: none;
+    padding-bottom: 0;
+    margin-bottom: 0.75rem;
+  }
+
+  .audience-list {
+    list-style: none;
+    padding: 0;
+  }
+
+  .audience-list li {
+    padding: 0.4rem 0;
+    padding-left: 1.5rem;
+    position: relative;
+  }
+
+  .audience-list li::before {
+    content: "→";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .pros-cons {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 600px) {
+    .pros-cons { grid-template-columns: 1fr 1fr; }
+  }
+
+  .pros-cons > div {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+  }
+
+  .pros-cons h3 { margin-bottom: 0.75rem; }
+
+  .pros-cons ul {
+    padding-left: 1.25rem;
+  }
+
+  .pros-cons li {
+    margin-bottom: 0.4rem;
+    font-size: 0.95rem;
+  }
+
+  footer {
+    text-align: center;
+    padding: 2rem 1.5rem;
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .vis-note {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-bottom: 1rem;
+  }
+
+  @media (max-width: 400px) {
+    header { padding: 1.5rem 1rem; }
+    main { padding: 1.5rem 1rem 3rem; }
+    th, td { padding: 0.5rem 0.65rem; }
+  }
+</style>
+</head>
+<body>
+
+<a href="#main-content" class="skip-link">Skip to main content</a>
+
+<header>
+  <div class="container">
+    <span class="badge badge--review">Video Review</span>
+    <h1>Top 10 Claude Code Plugins — A Critical Review</h1>
+    <p class="subtitle">An independent assessment of the tools covered in this video, what holds up, and who should bother watching.</p>
+  </div>
+</header>
+
+<main id="main-content">
+  <div class="container">
+
+    <!-- SUMMARY -->
+    <section aria-labelledby="summary-heading">
+      <h2 id="summary-heading">Summary</h2>
+      <div class="summary-box">
+        <p>The video presents a ranked list of ten tools the creator uses daily with Claude Code, spanning MCP servers, CLI tools, skills, and one framework. The stated goal is to help viewers cut through the noise of a fast-moving ecosystem and adopt at least one new tool. Each entry follows a consistent structure: why it matters, how to install it, and a use case.</p>
+        <p>The most substantive moment is a deliberate bait-and-switch on the first item — the presenter introduces the Supabase MCP server only to argue you should use the Supabase CLI instead, using his own blind spot as a cautionary tale about keeping up with the ecosystem. That honest aside is more useful than several of the tool descriptions that follow.</p>
+      </div>
+    </section>
+
+    <!-- CLAIMS ANALYSIS -->
+    <section aria-labelledby="claims-heading">
+      <h2 id="claims-heading">Claims &amp; Verifiability</h2>
+      <p class="vis-note">The following assessment is based solely on the transcript text. No external sources were consulted.</p>
+      <div class="claims-grid">
+
+        <div class="claim-card claim-card--verified">
+          <span class="claim-label claim-label--verified">Internally Consistent</span>
+          <h3>CLI &gt; MCP when both exist</h3>
+          <p>The presenter argues that CLI tools are preferable to MCP servers because they run natively in the terminal without additional overhead. This is a defensible architectural opinion, and he applies it consistently across the list (Supabase, Vercel, GitHub, Playwright, Firecrawl).</p>
+        </div>
+
+        <div class="claim-card claim-card--verified">
+          <span class="claim-label claim-label--verified">Internally Consistent</span>
+          <h3>Skills accompany CLI tools</h3>
+          <p>He repeatedly notes that installing a CLI should be paired with a skill file so Claude Code knows how to use it. This pattern is coherent and actionable for viewers.</p>
+        </div>
+
+        <div class="claim-card claim-card--partial">
+          <span class="claim-label claim-label--partial">Partially Verifiable</span>
+          <h3>Supabase has a "generous free tier"</h3>
+          <p>Stated as fact but no specifics (limits, pricing) are given. The claim is plausible but unverifiable from the transcript alone.</p>
+        </div>
+
+        <div class="claim-card claim-card--partial">
+          <span class="claim-label claim-label--partial">Partially Verifiable</span>
+          <h3>Skill Creator enables A/B testing of skills</h3>
+          <p>The presenter says Anthropic published a blog post about measurable skill improvements and that the Skill Creator can run evals. He references this but doesn't show concrete numbers or methodology.</p>
+        </div>
+
+        <div class="claim-card claim-card--partial">
+          <span class="claim-label claim-label--partial">Partially Verifiable</span>
+          <h3>GSD handles context-window management</h3>
+          <p>Described as using fresh context windows and sub-agents to avoid degradation. The mechanism is plausible but the presenter offers no benchmarks or evidence of improvement.</p>
+        </div>
+
+        <div class="claim-card claim-card--unverifiable">
+          <span class="claim-label claim-label--unverifiable">Unverifiable from Transcript</span>
+          <h3>NotebookLM-Pi has "no official API"</h3>
+          <p>The presenter states there is no official NotebookLM API and that this tool bridges the gap. Whether this remains true at time of reading cannot be confirmed from the transcript.</p>
+        </div>
+
+        <div class="claim-card claim-card--unverifiable">
+          <span class="claim-label claim-label--unverifiable">Unverifiable from Transcript</span>
+          <h3>Firecrawl is "a step above" Claude's built-in web search</h3>
+          <p>A subjective quality claim with no comparison data provided.</p>
+        </div>
+
+        <div class="claim-card claim-card--unverifiable">
+          <span class="claim-label claim-label--unverifiable">Unverifiable from Transcript</span>
+          <h3>Specific install commands</h3>
+          <p>The presenter references commands on screen but the transcript doesn't capture them verbatim. Viewers would need to watch the video to get exact syntax.</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- COMPARISON TABLE -->
+    <section aria-labelledby="table-heading">
+      <h2 id="table-heading">Tool Comparison</h2>
+      <div class="table-wrap" role="region" aria-label="Scrollable tool comparison table" tabindex="0">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">#</th>
+              <th scope="col">Tool</th>
+              <th scope="col">Type</th>
+              <th scope="col">Primary Use Case</th>
+              <th scope="col">Skill Needed?</th>
+              <th scope="col">Depth of Coverage</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>1</td>
+              <td>Supabase CLI</td>
+              <td><span class="tag tag--cli">CLI</span></td>
+              <td>Databases &amp; authentication</td>
+              <td>Yes — available in marketplace</td>
+              <td>High (used as MCP-vs-CLI teaching moment)</td>
+            </tr>
+            <tr>
+              <td>2</td>
+              <td>Skill Creator</td>
+              <td><span class="tag tag--skill">Skill</span></td>
+              <td>Create, modify &amp; eval skills</td>
+              <td>Itself is the skill</td>
+              <td>High (called "most powerful" by presenter)</td>
+            </tr>
+            <tr>
+              <td>3</td>
+              <td>GSD (Get Done)</td>
+              <td><span class="tag tag--framework">Framework</span></td>
+              <td>Spec-driven project scaffolding</td>
+              <td>N/A (orchestration layer)</td>
+              <td>Medium</td>
+            </tr>
+            <tr>
+              <td>4</td>
+              <td>NotebookLM-Pi</td>
+              <td><span class="tag tag--cli">CLI</span></td>
+              <td>Research, deliverables (decks, podcasts, etc.)</td>
+              <td>Yes — bundled install</td>
+              <td>Medium</td>
+            </tr>
+            <tr>
+              <td>5</td>
+              <td>Obsidian</td>
+              <td><span class="tag tag--app">App</span></td>
+              <td>Personal knowledge management</td>
+              <td>Not required</td>
+              <td>Low (briefest entry)</td>
+            </tr>
+            <tr>
+              <td>6</td>
+              <td>Vercel CLI</td>
+              <td><span class="tag tag--cli">CLI</span></td>
+              <td>Deployments &amp; status checks</td>
+              <td>Yes — available on Vercel site</td>
+              <td>Medium</td>
+            </tr>
+            <tr>
+              <td>7</td>
+              <td>Playwright CLI</td>
+              <td><span class="tag tag--cli">CLI</span></td>
+              <td>Browser automation &amp; testing</td>
+              <td>Yes — bundled install</td>
+              <td>Medium</td>
+            </tr>
+            <tr>
+              <td>8</td>
+              <td>GitHub CLI</td>
+              <td><span class="tag tag--cli">CLI</span></td>
+              <td>Git/GitHub operations</td>
+              <td>Optional (Claude Code often suffices)</td>
+              <td>Low</td>
+            </tr>
+            <tr>
+              <td>9</td>
+              <td>Firecrawl</td>
+              <td><span class="tag tag--cli">CLI</span></td>
+              <td>Web scraping for AI agents</td>
+              <td>Yes — bundled install</td>
+              <td>Medium</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td>Excalidraw Diagram Skill</td>
+              <td><span class="tag tag--skill">Skill</span></td>
+              <td>Diagram generation via natural language</td>
+              <td>Itself is the skill</td>
+              <td>Medium</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- PROS / CONS -->
+    <section aria-labelledby="proscons-heading">
+      <h2 id="proscons-heading">Strengths &amp; Weaknesses</h2>
+      <div class="pros-cons">
+        <div>
+          <h3>Strengths</h3>
+          <ul>
+            <li>Consistent structure across all ten entries makes it easy to follow.</li>
+            <li>The CLI-vs-MCP discussion is genuinely useful context for decision-making.</li>
+            <li>Honest self-deprecation (not knowing the Supabase CLI existed) normalizes the feeling of overwhelm.</li>
+            <li>Good breadth — covers databases, deployment, testing, research, diagrams, and personal knowledge management.</li>
+            <li>Emphasizes the skill-file pattern, which is underdocumented elsewhere.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Weaknesses</h3>
+          <ul>
+            <li>No quantitative evidence for any performance claim (especially Skill Creator evals and GSD context management).</li>
+            <li>Several entries (Obsidian, GitHub CLI) are so brief they border on filler.</li>
+            <li>Self-promotion interrupts the flow mid-list (sponsor segment after tool #1).</li>
+            <li>Install commands are shown on screen but not captured in the transcript — text-only consumers lose this information.</li>
+            <li>No discussion of security implications (API keys, auth tokens, scraping ethics).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- VERDICT -->
+    <section aria-labelledby="verdict-heading">
+      <div class="verdict-box">
+        <h2 id="verdict-heading">Verdict: Who Should Watch?</h2>
+        <p><strong>Watch if you are:</strong></p>
+        <ul class="audience-list">
+          <li>A Claude Code user who hasn't yet adopted CLI tools or skills and wants a curated starting point.</li>
+          <li>Overwhelmed by the ecosystem and looking for someone else's opinionated shortlist.</li>
+          <li>Interested in the CLI-vs-MCP tradeoff and want a practitioner's take.</li>
+        </ul>
+        <p style="margin-top:1rem;"><strong>Skip if you are:</strong></p>
+        <ul class="audience-list">
+          <li>Already using most of these tools — the coverage is introductory and won't deepen your workflow.</li>
+          <li>Looking for benchmarks, hard data, or security guidance — none are provided.</li>
+          <li>Averse to mid-video self-promotion.</li>
+        </ul>
+        <p style="margin-top:1.25rem; font-weight:600;">Overall: A competent, well-structured overview that works best as a discovery tool for intermediate Claude Code users. It won't make you an expert, but it might save you from evaluating the wrong tool.</p>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <p>This review is based solely on the provided video transcript. No external sources, links, or pricing information were consulted or added.</p>
+</footer>
+
+<script>
+(function() {
+  "use strict";
+
+  // Enhance table rows with keyboard navigation
+  var table = document.querySelector("table");
+  if (!table) return;
+
+  var rows = table.querySelectorAll("tbody tr");
+  rows.forEach(function(row) {
+    row.setAttribute("tabindex", "0");
+    row.setAttribute("role", "row");
+  });
+
+  // Allow Enter/Space on focused row to toggle a highlight
+  rows.forEach(function(row) {
+    row.addEventListener("keydown", function(e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        row.classList.toggle("row-highlight");
+      }
+    });
+  });
+
+  // Add highlight style dynamically
+  var style = document.createElement("style");
+  style.textContent = ".row-highlight { outline: 2px solid var(--accent); outline-offset: -2px; }";
+  document.head.appendChild(style);
+})();
+</script>
+
+</body>
+</html>

@@ -226,7 +226,7 @@ def main():
                 with OUT.open("a", encoding="utf-8") as f:
                     f.write(bench_env.record_line(rec))
                 print(model, sname, t["id"], rec.get("score"), "/", rec.get("max"), rec.get("error", ""), flush=True)
-        subprocess.run(["ollama", "stop", model], capture_output=True)
+        bench_env.unload(model)
 
 
 if __name__ == "__main__":

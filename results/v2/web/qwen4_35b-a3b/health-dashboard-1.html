@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Health Dashboard</title>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+:root{
+  --bg:         #f4f5f7;
+  --surface:    #ffffff;
+  --surface2:   #f0f1f3;
+  --text:       #1a1a2e;
+  --text2:      #555770;
+  --border:     #dfe1e6;
+  --pass:       #0cce6b;
+  --pass-bg:    #e6faf0;
+  --warn:       #ff991f;
+  --warn-bg:    #fff5e6;
+  --fail:       #e5493a;
+  --fail-bg:    #fdecea;
+  --accent:     #4c6ef5;
+  --accent-bg:  #edf2ff;
+  --shadow:     0 1px 3px rgba(0,0,0,.08);
+  --radius:     10px;
+  --font:       -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:       #0f1117;
+    --surface:  #1a1c25;
+    --surface2: #25272f;
+    --text:     #e4e6ed;
+    --text2:    #9a9db8;
+    --border:   #2e303a;
+    --pass-bg:  #0a2a1a;
+    --warn-bg:  #2a1f0a;
+    --fail-bg:  #2a0f0d;
+    --accent-bg:#161d3a;
+    --shadow:   0 1px 4px rgba(0,0,0,.4);
+  }
+}
+
+html{font-size:16px}
+body{
+  font-family:var(--font);
+  background:var(--bg);
+  color:var(--text);
+  line-height:1.5;
+  min-height:100vh;
+  padding:1rem;
+}
+
+/* ── Layout ─────────────────────────────────────── */
+.dash{max-width:1200px;margin:0 auto}
+.dash-header{
+  display:flex;flex-wrap:wrap;align-items:center;
+  justify-content:space-between;gap:.75rem;
+  margin-bottom:1.25rem;
+}
+.dash-header h1{font-size:1.35rem;font-weight:700;letter-spacing:-.02em}
+.dash-header .subtitle{font-size:.82rem;color:var(--text2)}
+
+/* ── Summary Cards ──────────────────────────────── */
+.summary{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+  gap:.75rem;
+  margin-bottom:1.25rem;
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1rem 1.15rem;
+  box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:.25rem;
+}
+.card-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:var(--text2);font-weight:600}
+.card-value{font-size:1.75rem;font-weight:700;line-height:1.15}
+.card-value.pass{color:var(--pass)}
+.card-value.warn{color:var(--warn)}
+.card-value.fail{color:var(--fail)}
+
+/* ── Charts Row ─────────────────────────────────── */
+.charts{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:.75rem;
+  margin-bottom:1.25rem;
+}
+@media(max-width:700px){.charts{grid-template-columns:1fr}}
+.chart-box{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:1rem 1.15rem;
+  box-shadow:var(--shadow);
+  overflow:hidden;
+}
+.chart-box h2{font-size:.85rem;font-weight:600;margin-bottom:.75rem;color:var(--text2)}
+
+/* ── Donut ──────────────────────────────────────── */
+.donut-wrap{display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap}
+.donut-legend{display:flex;flex-direction:column;gap:.4rem;font-size:.82rem}
+.legend-item{display:flex;align-items:center;gap:.4rem}
+.legend-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+
+/* ── Bar chart ──────────────────────────────────── */
+.bar-chart{display:flex;flex-direction:column;gap:.45rem}
+.bar-row{display:flex;align-items:center;gap:.5rem;font-size:.78rem}
+.bar-label{width:90px;text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--text2)}
+.bar-track{flex:1;height:18px;background:var(--surface2);border-radius:4px;overflow:hidden;position:relative}
+.bar-fill{height:100%;border-radius:4px;transition:width .5s ease}
+.bar-val{width:36px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* ── Controls ────────────────────────────────────── */
+.controls{
+  display:flex;flex-wrap:wrap;gap:.5rem;
+  margin-bottom:.75rem;align-items:center;
+}
+.search-wrap{flex:1;min-width:180px;position:relative}
+.search-wrap input{
+  width:100%;
+  padding:.55rem .75rem .55rem 2.2rem;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface);
+  color:var(--text);
+  font-size:.88rem;
+  outline:none;
+  transition:border-color .15s;
+}
+.search-wrap input:focus{border-color:var(--accent)}
+.search-wrap .icon{
+  position:absolute;left:.7rem;top:50%;transform:translateY(-50%);
+  color:var(--text2);pointer-events:none;font-size:.95rem;
+}
+.controls select{
+  padding:.55rem .75rem;
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  background:var(--surface);
+  color:var(--text);
+  font-size:.88rem;
+  cursor:pointer;
+  outline:none;
+}
+.controls select:focus{border-color:var(--accent)}
+.result-count{font-size:.78rem;color:var(--text2);margin-left:auto;white-space:nowrap}
+
+/* ── Table ──────────────────────────────────────── */
+.table-wrap{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  box-shadow:var(--shadow);
+  overflow-x:auto;
+  -webkit-overflow-scrolling:touch;
+}
+table{width:100%;border-collapse:collapse;font-size:.85rem}
+thead{position:sticky;top:0;z-index:1}
+th{
+  background:var(--surface2);
+  padding:.65rem .75rem;
+  text-align:left;
+  font-weight:600;
+  font-size:.75rem;
+  text-transform:uppercase;
+  letter-spacing:.04em;
+  color:var(--text2);
+  cursor:pointer;
+  user-select:none;
+  white-space:nowrap;
+  border-bottom:1px solid var(--border);
+  transition:color .15s;
+}
+th:hover{color:var(--text)}
+th .sort-arrow{display:inline-block;margin-left:.3rem;font-size:.7rem;opacity:.4;transition:opacity .15s}
+th[aria-sort] .sort-arrow{opacity:1;color:var(--accent)}
+td{padding:.6rem .75rem;border-bottom:1px solid var(--border);white-space:nowrap}
+tr[data-testid="repo-row"]:last-child td{border-bottom:none}
+tr[data-testid="repo-row"]:hover td{background:var(--accent-bg)}
+tr[data-testid="repo-row"].hidden{display:none}
+
+/* ── Status Badge ───────────────────────────────── */
+.badge{
+  display:inline-flex;align-items:center;gap:.3rem;
+  padding:.15rem .55rem;border-radius:999px;
+  font-size:.75rem;font-weight:600;
+}
+.badge.passing{background:var(--pass-bg);color:var(--pass)}
+.badge.warning{background:var(--warn-bg);color:var(--warn)}
+.badge.failing{background:var(--fail-bg);color:var(--fail)}
+.badge::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* ── Coverage bar in table ──────────────────────── */
+.cov-cell{display:flex;align-items:center;gap:.5rem}
+.cov-bar{width:60px;height:8px;background:var(--surface2);border-radius:4px;overflow:hidden}
+.cov-fill{height:100%;border-radius:4px}
+
+/* ── Empty state ────────────────────────────────── */
+.empty-state{
+  padding:2.5rem 1rem;text-align:center;color:var(--text2);
+  font-size:.9rem;display:none;
+}
+.empty-state.visible{display:block}
+
+/* ── Accessibility ──────────────────────────────── */
+.sr-only{
+  position:absolute;width:1px;height:1px;
+  padding:0;margin:-1px;overflow:hidden;
+  clip:rect(0,0,0,0);white-space:nowrap;border:0;
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── Responsive ─────────────────────────────────── */
+@media(max-width:500px){
+  .summary{grid-template-columns:1fr 1fr}
+  .card-value{font-size:1.35rem}
+  th,td{padding:.5rem .55rem;font-size:.8rem}
+  .bar-label{width:60px;font-size:.72rem}
+}
+</style>
+</head>
+<body>
+<div class="dash" role="main">
+
+  <!-- Header -->
+  <header class="dash-header">
+    <div>
+      <h1>Portfolio Health</h1>
+      <p class="subtitle" id="last-updated"></p>
+    </div>
+  </header>
+
+  <!-- Summary Cards -->
+  <section class="summary" aria-label="Summary statistics" id="summary-cards"></section>
+
+  <!-- Charts -->
+  <section class="charts" aria-label="Charts">
+    <div class="chart-box" id="donut-box">
+      <h2>Status Distribution</h2>
+      <div class="donut-wrap" id="donut-wrap"></div>
+    </div>
+    <div class="chart-box" id="coverage-box">
+      <h2>Coverage by Repository</h2>
+      <div class="bar-chart" id="coverage-chart"></div>
+    </div>
+  </section>
+
+  <!-- Controls -->
+  <div class="controls" role="search" aria-label="Filter repositories">
+    <div class="search-wrap">
+      <span class="icon" aria-hidden="true">⌕</span>
+      <label for="search" class="sr-only">Search repositories</label>
+      <input type="search" id="search" placeholder="Search repositories…" autocomplete="off">
+    </div>
+    <label for="status-filter" class="sr-only">Filter by status</label>
+    <select id="status-filter">
+      <option value="all">All statuses</option>
+      <option value="passing">Passing</option>
+      <option value="warning">Warning</option>
+      <option value="failing">Failing</option>
+    </select>
+    <span class="result-count" id="result-count" aria-live="polite"></span>
+  </div>
+
+  <!-- Table -->
+  <div class="table-wrap">
+    <table role="grid" aria-label="Repository health table">
+      <thead>
+        <tr id="table-head"></tr>
+      </thead>
+      <tbody id="table-body"></tbody>
+    </table>
+    <div class="empty-state" id="empty-state" role="status">No repositories match your filters.</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ── Data ────────────────────────────────────────── */
+var DATA = [
+  {"name":"atlas-api","status":"passing","coverage":92,"openIssues":3,"daysSinceCommit":2},
+  {"name":"billing-worker","status":"failing","coverage":41,"openIssues":17,"daysSinceCommit":45},
+  {"name":"cidr-tools","status":"passing","coverage":88,"openIssues":0,"daysSinceCommit":6},
+  {"name":"docs-site","status":"warning","coverage":67,"openIssues":5,"daysSinceCommit":12},
+  {"name":"edge-proxy","status":"passing","coverage":95,"openIssues":1,"daysSinceCommit":1},
+  {"name":"fleet-agent","status":"failing","coverage":35,"openIssues":22,"daysSinceCommit":90},
+  {"name":"gateway-api","status":"warning","coverage":71,"openIssues":8,"daysSinceCommit":20},
+  {"name":"icon-forge","status":"passing","coverage":83,"openIssues":2,"daysSinceCommit":33},
+  {"name":"job-runner","status":"passing","coverage":79,"openIssues":4,"daysSinceCommit":4},
+  {"name":"keymap-kit","status":"warning","coverage":64,"openIssues":6,"daysSinceCommit":75},
+  {"name":"log-shipper","status":"failing","coverage":48,"openIssues":11,"daysSinceCommit":61},
+  {"name":"mail-sweeper","status":"passing","coverage":90,"openIssues":0,"daysSinceCommit":8}
+];
+
+var COLUMNS = [
+  {key:"name",            label:"Repository",       type:"string"},
+  {key:"status",          label:"Status",           type:"status"},
+  {key:"coverage",        label:"Coverage",         type:"number"},
+  {key:"openIssues",      label:"Open Issues",      type:"number"},
+  {key:"daysSinceCommit", label:"Days Since Commit",type:"number"}
+];
+
+var sortState = {key:"name", dir:1};
+
+/* ── Helpers ─────────────────────────────────────── */
+function el(tag, attrs, children){
+  var e = document.createElement(tag);
+  if(attrs) Object.keys(attrs).forEach(function(k){
+    if(k === "textContent"){ e.textContent = attrs[k]; }
+    else if(k === "className"){ e.className = attrs[k]; }
+    else if(k.indexOf("data-") === 0 || k === "role" || k === "aria-sort" || k === "aria-label" || k === "aria-live" || k === "type" || k === "placeholder" || k === "id" || k === "value" || k === "href"){
+      e.setAttribute(k, attrs[k]);
+    }
+  });
+  if(children){
+    if(typeof children === "string"){ e.textContent = children; }
+    else if(Array.isArray(children)){
+      children.forEach(function(c){ if(c) e.appendChild(c); });
+    }
+  }
+  return e;
+}
+
+function coverageColor(pct){
+  if(pct >= 80) return "var(--pass)";
+  if(pct >= 60) return "var(--warn)";
+  return "var(--fail)";
+}
+
+function statusClass(s){
+  if(s === "passing") return "passing";
+  if(s === "warning") return "warning";
+  return "failing";
+}
+
+/* ── Summary Cards ───────────────────────────────── */
+function buildSummary(){
+  var container = document.getElementById("summary-cards");
+  var total = DATA.length;
+  var passing = DATA.filter(function(d){return d.status==="passing"}).length;
+  var warning = DATA.filter(function(d){return d.status==="warning"}).length;
+  var failing = DATA.filter(function(d){return d.status==="failing"}).length;
+  var avgCov = Math.round(DATA.reduce(function(s,d){return s+d.coverage},0)/total);
+  var totalIssues = DATA.reduce(function(s,d){return s+d.openIssues},0);
+
+  var cards = [
+    {label:"Total Repos", value:total, cls:""},
+    {label:"Passing", value:passing, cls:"pass"},
+    {label:"Warning", value:warning, cls:"warn"},
+    {label:"Failing", value:failing, cls:"fail"},
+    {label:"Avg Coverage", value:avgCov+"%", cls: avgCov>=80?"pass":avgCov>=60?"warn":"fail"},
+    {label:"Open Issues", value:totalIssues, cls: totalIssues>30?"fail":totalIssues>15?"warn":"pass"}
+  ];
+
+  cards.forEach(function(c){
+    var card = el("div",{className:"card"});
+    card.appendChild(el("span",{className:"card-label", textContent:c.label}));
+    card.appendChild(el("span",{className:"card-value"+(c.cls?" "+c.cls:""), textContent:String(c.value)}));
+    container.appendChild(card);
+  });
+
+  document.getElementById("last-updated").textContent =
+    "Last refreshed: " + new Date().toLocaleString();
+}
+
+/* ── Donut Chart (SVG) ──────────────────────────── */
+function buildDonut(){
+  var wrap = document.getElementById("donut-wrap");
+  var passing = DATA.filter(function(d){return d.status==="passing"}).length;
+  var warning = DATA.filter(function(d){return d.status==="warning"}).length;
+  var failing = DATA.filter(function(d){return d.status==="failing"}).length;
+  var total = DATA.length;
+
+  var slices = [
+    {value:passing, color:"var(--pass)", label:"Passing"},
+    {value:warning, color:"var(--warn)", label:"Warning"},
+    {value:failing, color:"var(--fail)", label:"Failing"}
+  ];
+
+  var size = 120, cx = 60, cy = 60, r = 46, sw = 18;
+  var circumference = 2 * Math.PI * r;
+  var offset = 0;
+
+  var ns = "http://www.w3.org/2000/svg";
+  var svg = document.createElementNS(ns, "svg");
+  svg.setAttribute("width", size);
+  svg.setAttribute("height", size);
+  svg.setAttribute("viewBox", "0 0 "+size+" "+size);
+  svg.setAttribute("role","img");
+  svg.setAttribute("aria-label","Donut chart showing status distribution");
+
+  slices.forEach(function(s){
+    if(s.value === 0) return;
+    var pct = s.value / total;
+    var dash = pct * circumference;
+    var gap = circumference - dash;
+    var circle = document.createElementNS(ns, "circle");
+    circle.setAttribute("cx", cx);
+    circle.setAttribute("cy", cy);
+    circle.setAttribute("r", r);
+    circle.setAttribute("fill","none");
+    circle.setAttribute("stroke", s.color);
+    circle.setAttribute("stroke-width", sw);
+    circle.setAttribute("stroke-dasharray", dash + " " + gap);
+    circle.setAttribute("stroke-dashoffset", String(-offset));
+    circle.setAttribute("transform","rotate(-90 "+cx+" "+cy+")");
+    svg.appendChild(circle);
+    offset += dash;
+  });
+
+  // Center text
+  var text = document.createElementNS(ns, "text");
+  text.setAttribute("x", cx);
+  text.setAttribute("y", cy);
+  text.setAttribute("text-anchor","middle");
+  text.setAttribute("dominant-baseline","central");
+  text.setAttribute("fill","var(--text)");
+  text.setAttribute("font-size","22");
+  text.setAttribute("font-weight","700");
+  text.setAttribute("font-family","var(--font)");
+  text.textContent = String(total);
+  svg.appendChild(text);
+
+  wrap.appendChild(svg);
+
+  // Legend
+  var legend = el("div",{className:"donut-legend"});
+  slices.forEach(function(s){
+    var item = el("div",{className:"legend-item"});
+    var dot = el("span",{className:"legend-dot"});
+    dot.style.background = s.color;
+    item.appendChild(dot);
+    item.appendChild(document.createTextNode(s.label + " (" + s.value + ")"));
+    legend.appendChild(item);
+  });
+  wrap.appendChild(legend);
+}
+
+/* ── Coverage Bar Chart ──────────────────────────── */
+function buildCoverageChart(){
+  var container = document.getElementById("coverage-chart");
+  var sorted = DATA.slice().sort(function(a,b){return b.coverage - a.coverage});
+
+  sorted.forEach(function(d){
+    var row = el("div",{className:"bar-row"});
+    row.appendChild(el("span",{className:"bar-label", textContent:d.name, title:d.name}));
+    var track = el("div",{className:"bar-track"});
+    var fill = el("div",{className:"bar-fill"});
+    fill.style.width = d.coverage + "%";
+    fill.style.background = coverageColor(d.coverage);
+    track.appendChild(fill);
+    row.appendChild(track);
+    row.appendChild(el("span",{className:"bar-val", textContent:d.coverage+"%"}));
+    container.appendChild(row);
+  });
+}
+
+/* ── Table ───────────────────────────────────────── */
+function buildTableHead(){
+  var tr = document.getElementById("table-head");
+  COLUMNS.forEach(function(col){
+    var th = el("th",{
+      "aria-label":"Sort by "+col.label,
+      "role":"columnheader",
+      "tabindex":"0"
+    });
+    th.dataset.key = col.key;
+    th.appendChild(document.createTextNode(col.label));
+    var arrow = el("span",{className:"sort-arrow", textContent:"▲", "aria-hidden":"true"});
+    th.appendChild(arrow);
+
+    th.addEventListener("click", function(){ handleSort(col.key); });
+    th.addEventListener("keydown", function(e){
+      if(e.key === "Enter" || e.key === " "){ e.preventDefault(); handleSort(col.key); }
+    });
+    tr.appendChild(th);
+  });
+}
+
+function handleSort(key){
+  if(sortState.key === key){ sortState.dir *= -1; }
+  else { sortState.key = key; sortState.dir = 1; }
+  updateSortIndicators();
+  applyFilters();
+}
+
+function updateSortIndicators(){
+  var ths = document.querySelectorAll("#table-head th");
+  ths.forEach(function(th){
+    var arrow = th.querySelector(".sort-arrow");
+    if(th.dataset.key === sortState.key){
+      th.setAttribute("aria-sort", sortState.dir === 1 ? "ascending" : "descending");
+      arrow.textContent = sortState.dir === 1 ? "▲" : "▼";
+    } else {
+      th.removeAttribute("aria-sort");
+      arrow.textContent = "▲";
+    }
+  });
+}
+
+function buildTableBody(){
+  var tbody = document.getElementById("table-body");
+  var sorted = sortData(DATA.slice(), sortState.key, sortState.dir);
+
+  sorted.forEach(function(d){
+    var tr = el("tr",{"data-testid":"repo-row"});
+    tr.dataset.status = d.status;
+    tr.dataset.name = d.name.toLowerCase();
+
+    // Name
+    var tdName = el("td");
+    tdName.appendChild(el("strong",{textContent:d.name}));
+    tr.appendChild(tdName);
+
+    // Status
+    var tdStatus = el("td");
+    var badge = el("span",{className:"badge "+statusClass(d.status), textContent:d.status});
+    tdStatus.appendChild(badge);
+    tr.appendChild(tdStatus);
+
+    // Coverage
+    var tdCov = el("td");
+    var covWrap = el("div",{className:"cov-cell"});
+    var barTrack = el("div",{className:"cov-bar"});
+    var barFill = el("div",{className:"cov-fill"});
+    barFill.style.width = d.coverage + "%";
+    barFill.style.background = coverageColor(d.coverage);
+    barTrack.appendChild(barFill);
+    covWrap.appendChild(barTrack);
+    covWrap.appendChild(document.createTextNode(d.coverage + "%"));
+    tdCov.appendChild(covWrap);
+    tr.appendChild(tdCov);
+
+    // Open Issues
+    var tdIssues = el("td",{textContent:String(d.openIssues)});
+    tr.appendChild(tdIssues);
+
+    // Days Since Commit
+    var tdDays = el("td",{textContent:String(d.daysSinceCommit)});
+    tr.appendChild(tdDays);
+
+    tbody.appendChild(tr);
+  });
+}
+
+function sortData(arr, key, dir){
+  return arr.sort(function(a,b){
+    var va = a[key], vb = b[key];
+    if(typeof va === "string"){
+      return dir * va.localeCompare(vb);
+    }
+    return dir * (va - vb);
+  });
+}
+
+/* ── Filtering ───────────────────────────────────── */
+function applyFilters(){
+  var query = document.getElementById("search").value.toLowerCase().trim();
+  var statusVal = document.getElementById("status-filter").value;
+  var rows = document.querySelectorAll('tr[data-testid="repo-row"]');
+  var visible = 0;
+
+  rows.forEach(function(row){
+    var matchSearch = !query || row.dataset.name.indexOf(query) !== -1;
+    var matchStatus = statusVal === "all" || row.dataset.status === statusVal;
+    if(matchSearch && matchStatus){
+      row.classList.remove("hidden");
+      visible++;
+    } else {
+      row.classList.add("hidden");
+    }
+  });
+
+  document.getElementById("result-count").textContent =
+    visible + " of " + rows.length + " repositories";
+  document.getElementById("empty-state").classList.toggle("visible", visible === 0);
+}
+
+/* ── Init ────────────────────────────────────────── */
+function init(){
+  buildSummary();
+  buildDonut();
+  buildCoverageChart();
+  buildTableHead();
+  buildTableBody();
+  updateSortIndicators();
+  applyFilters();
+
+  document.getElementById("search").addEventListener("input", applyFilters);
+  document.getElementById("status-filter").addEventListener("change", applyFilters);
+}
+
+if(document.readyState === "loading"){
+  document.addEventListener("DOMContentLoaded", init);
+} else {
+  init();
+}
+
+})();
+</script>
+</body>
+</html>

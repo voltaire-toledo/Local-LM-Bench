@@ -6,8 +6,8 @@
  "defaults": {
   "temperature": 0,
   "seed": 1,
-  "num_ctx": 16384,
-  "num_predict": 1500,
+  "num_ctx": 32768,
+  "num_predict": 16384,
   "think": false
  },
  "tasks": [

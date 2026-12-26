@@ -31,4 +31,16 @@ None of these led the second round outright on any measure (`results/v2/`, 115 W
 | `hf.co/LiquidAI/LFM2.5-24B-A2B-GGUF:QAD-Q2_K_L` | 8/9 and 8/9 | 6/9 and 6/9 | 9/12 and 8/12 | 49/54 and 52/54 | Scores given for the standard and vendor sampling settings. It also passed no step of the effective context test under either. It has no page on the site. See `docs/model-reviews-v2.md`. |
 | `hf.co/unsloth/Qwen3.6-35B-A3B-GGUF:UD-Q4_K_M` | 9/9 | 9/9 | 10/12 | 52/54 | Redundant: the same four totals as `qwen3.6:35b-a3b-q4_K_M`, which is kept because it also has effective context test results. The Unsloth build was not put through that test. |
 
+## Removed 2026-12-10
+
+| Model | Tools | Python and Terraform | Other languages | Summaries and sorting | Why it was retired |
+|---|---|---|---|---|---|
+| `gpt-oss:20b` | 7/9 | 9/9 | 9/12 | 50/54 | No quality lead in the second round: lowest on tools with Qwen3-Coder, near lowest on planted-pattern insight (8%). Its edge was speed on long inputs (viable 128k, about 105 s at 128k, 45 s at 64k), which `qwen3.5:9b` matches. Its "hold" verdict was never resolved: it was not retested with higher reasoning effort, so its scores may be understated. The Mac MLX build `gpt-oss:20b-mlx-mxfp4` is a separate model and is not affected. |
+
 Models with a "hold" verdict that are not listed here are still active.
+
+## Removed 2026-12-15: below the 32K context / 16K output floor
+
+| Model | Why |
+|---|---|
+| `qwen3.6:35b-a3b-UD-IQ4_XS-lmstudio` | At 32K it generated 10.8 tok/s, under the 15 tok/s floor. The llama.cpp and Ollama builds of the same model pass. |

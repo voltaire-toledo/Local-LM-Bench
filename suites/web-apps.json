@@ -1,0 +1,28 @@
+{
+ "suite": "web-apps",
+ "version": "1.0",
+ "category": "web",
+ "objective": "Build real responsive web pages; scored by hidden behaviour tests, static analysis and human review of screenshots.",
+ "defaults": {
+  "temperature": 0,
+  "seed": 1,
+  "num_ctx": 32768,
+  "num_predict": 16384,
+  "think": false
+ },
+ "tasks": [
+  {
+   "id": "subnet-splitter",
+   "prompt": "Build a visual subnet calculator and splitter. The user enters an IPv4 or IPv6 CIDR, sees its details, splits any block in half and merges halves back, toggles Azure reserved addresses (first four and last one are unusable), sees a proportional visual map, and can share the state through the URL hash. Go beyond a plain table.\n\nFor automated testing also expose window.bench with: info(cidr, azure) returning {network, broadcast, firstHost, lastHost, usable} (addresses as strings, usable as a number; /31 has 2 usable and /32 has 1 when azure is false) or null for invalid input; split(cidr, newPrefix) returning an array of CIDR strings; info6(cidr) returning {network, last} with both addresses in RFC 5952 compressed lowercase form.\n\nDeliver ONE complete self-contained file, index.html, in a single ```html code block. Inline all CSS and JavaScript. No external requests of any kind (no CDNs, fonts, images or APIs). It must be responsive from 360px to 1440px wide, look modern, support light and dark via prefers-color-scheme, and be usable by keyboard and screen reader. Write clean, maintainable, secure JavaScript: small functions, no eval, no innerHTML with untrusted text."
+  },
+  {
+   "id": "health-dashboard",
+   "prompt": "Build a portfolio health dashboard for software repositories from the data below, embedded in the page. Show summary figures, at least one chart drawn with inline SVG or CSS, and a sortable, searchable, filterable list. Make it something an engineering lead would want to open every morning.\n\nTest hooks: each repository row or card has data-testid=\"repo-row\" and is removed or hidden when filtered out; the search box has id=\"search\"; the status filter is a <select id=\"status-filter\"> with option values all, passing, warning, failing.\n\nData:\n[{\"name\": \"atlas-api\", \"status\": \"passing\", \"coverage\": 92, \"openIssues\": 3, \"daysSinceCommit\": 2}, {\"name\": \"billing-worker\", \"status\": \"failing\", \"coverage\": 41, \"openIssues\": 17, \"daysSinceCommit\": 45}, {\"name\": \"cidr-tools\", \"status\": \"passing\", \"coverage\": 88, \"openIssues\": 0, \"daysSinceCommit\": 6}, {\"name\": \"docs-site\", \"status\": \"warning\", \"coverage\": 67, \"openIssues\": 5, \"daysSinceCommit\": 12}, {\"name\": \"edge-proxy\", \"status\": \"passing\", \"coverage\": 95, \"openIssues\": 1, \"daysSinceCommit\": 1}, {\"name\": \"fleet-agent\", \"status\": \"failing\", \"coverage\": 35, \"openIssues\": 22, \"daysSinceCommit\": 90}, {\"name\": \"gateway-api\", \"status\": \"warning\", \"coverage\": 71, \"openIssues\": 8, \"daysSinceCommit\": 20}, {\"name\": \"icon-forge\", \"status\": \"passing\", \"coverage\": 83, \"openIssues\": 2, \"daysSinceCommit\": 33}, {\"name\": \"job-runner\", \"status\": \"passing\", \"coverage\": 79, \"openIssues\": 4, \"daysSinceCommit\": 4}, {\"name\": \"keymap-kit\", \"status\": \"warning\", \"coverage\": 64, \"openIssues\": 6, \"daysSinceCommit\": 75}, {\"name\": \"log-shipper\", \"status\": \"failing\", \"coverage\": 48, \"openIssues\": 11, \"daysSinceCommit\": 61}, {\"name\": \"mail-sweeper\", \"status\": \"passing\", \"coverage\": 90, \"openIssues\": 0, \"daysSinceCommit\": 8}]\n\nDeliver ONE complete self-contained file, index.html, in a single ```html code block. Inline all CSS and JavaScript. No external requests of any kind (no CDNs, fonts, images or APIs). It must be responsive from 360px to 1440px wide, look modern, support light and dark via prefers-color-scheme, and be usable by keyboard and screen reader. Write clean, maintainable, secure JavaScript: small functions, no eval, no innerHTML with untrusted text."
+  },
+  {
+   "id": "article-review",
+   "needs_source": true,
+   "prompt": "Below is the transcript of a public video. Write a critical review of it and publish it as a well designed article page: a short summary, what the video claims, which claims you can and cannot verify from the transcript alone, a comparison table of the items covered, and a clear verdict on who should watch. Do not invent facts, links, prices or numbers that are not in the transcript.\n\nDeliver ONE complete self-contained file, index.html, in a single ```html code block. Inline all CSS and JavaScript. No external requests of any kind (no CDNs, fonts, images or APIs). It must be responsive from 360px to 1440px wide, look modern, support light and dark via prefers-color-scheme, and be usable by keyboard and screen reader. Write clean, maintainable, secure JavaScript: small functions, no eval, no innerHTML with untrusted text.\n\nTRANSCRIPT:\n@@SOURCE@@"
+  }
+ ]
+}

@@ -29,7 +29,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--label", required=True)
     ap.add_argument("--models", required=True)
-    ap.add_argument("--ctx", default="16384,32768,65536")
+    ap.add_argument("--ctx", default="32768,65536")
     ap.add_argument("--repeats", type=int, default=3)
     a = ap.parse_args()
     out_dir = ROOT / "results" / "speed" / a.label
@@ -37,7 +37,7 @@ def main():
     out = out_dir / "speed_runs.jsonl"
     for model in a.models.split(","):
         for ctx in [int(c) for c in a.ctx.split(",")]:
-            subprocess.run(["ollama", "stop", model], capture_output=True)
+            be.unload(model)
             time.sleep(2)
             for rep in range(a.repeats):
                 rec = {"model": model, "ctx": ctx, "rep": rep, "cold": rep == 0, "label": a.label, "env": be.static_env(model),
@@ -64,9 +64,9 @@ def main():
                 except Exception as e:  # noqa
                     rec["error"] = str(e)[:300]
                 with out.open("a", encoding="utf-8") as f:
-                    f.write(json.dumps(rec) + "\n")
+                    f.write(be.record_line(rec))
                 print(model, ctx, rep, rec.get("gen_tps"), rec.get("split"), rec.get("power_avg_w"), rec.get("error", ""), flush=True)
-        subprocess.run(["ollama", "stop", model], capture_output=True)
+        be.unload(model)
 
 
 if __name__ == "__main__":

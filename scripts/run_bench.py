@@ -87,11 +87,11 @@ def check(spec, text):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", required=True)
-    ap.add_argument("--ctx", type=int, default=16384)
+    ap.add_argument("--ctx", type=int, default=32768)
     ap.add_argument("--variants", default="none")
     ap.add_argument("--only", default="")
     ap.add_argument("--repeats", type=int, default=1)
-    ap.add_argument("--num-predict", type=int, default=1500)
+    ap.add_argument("--num-predict", type=int, default=16384)
     a = ap.parse_args()
     cfg = json.loads((ROOT / "prompts" / "prompts.json").read_text(encoding="utf-8"))
     out = bench_env.results_dir() / "runs.jsonl"
@@ -116,7 +116,7 @@ def main():
                         rec.update(sent)
                         r = api("/api/chat", body, limit or 900)
                         text = r.get("message", {}).get("content", "")
-                        ps = [x for x in subprocess.run(["ollama", "ps"], capture_output=True, text=True).stdout.splitlines() if x.split() and x.split()[0] == model]
+                        ps = [x for x in subprocess.run(["ollama", "ps"], capture_output=True, text=True).stdout.splitlines() if x.split() and x.split()[0] == model] if bench_env.RUNTIME == "ollama" else []
                         rec.update({
                             "gen_tps": round(r["eval_count"] / (r["eval_duration"] / 1e9), 1) if r.get("eval_duration") else None,
                             "prompt_tps": round(r["prompt_eval_count"] / (r["prompt_eval_duration"] / 1e9), 1) if r.get("prompt_eval_duration") else None,
@@ -132,7 +132,7 @@ def main():
                     with out.open("a", encoding="utf-8") as f:
                         f.write(bench_env.record_line(rec))
                     print(model, p["id"], var, rec.get("gen_tps"), rec.get("result", rec.get("error")), flush=True)
-        subprocess.run(["ollama", "stop", model], capture_output=True)
+        bench_env.unload(model)
 
 
 if __name__ == "__main__":

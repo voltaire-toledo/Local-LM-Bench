@@ -186,14 +186,14 @@ def main():
                              "sweep": sw or None}}})
         row = out["models"][-1]
         mlx = "-mlx-" in m
-        row["runtime"], row["format"] = ("mlx-lm", "mlx") if mlx else ("ollama", "gguf")
+        row["runtime"], row["format"] = ("mlx-lm", "mlx") if mlx else ("llama.cpp", "gguf") if m.endswith("-llamacpp") else ("lmstudio", "gguf") if m.endswith("-lmstudio") else ("ollama", "gguf")
         if mlx and not row["perf"][HW_ID]["tps"]:  # MLX builds run only on the Mac
             del row["perf"][HW_ID]
         for hw in HW:
             if hw == HW_ID or not (sws.get(hw) or VIABLE_AGG.get((hw, m))):
                 continue
             o = sws.get(hw, {}).get("16384")
-            out["models"][-1]["perf"][hw] = {"tps": o["tps"] if o else None, "tps_source": "sweep" if o else None, "runtime": "mlx-lm" if "-mlx-" in m else "ollama", "format": "mlx" if "-mlx-" in m else "gguf",
+            out["models"][-1]["perf"][hw] = {"tps": o["tps"] if o else None, "tps_source": "sweep" if o else None, "runtime": "mlx-lm" if "-mlx-" in m else "llama.cpp" if m.endswith("-llamacpp") else "lmstudio" if m.endswith("-lmstudio") else "ollama", "format": "mlx" if "-mlx-" in m else "gguf",
                                              "sweep": sws.get(hw) or None, "viable": VIABLE_AGG.get((hw, m))}
     out["images"] = IMAGES
     d = ROOT / "web" / "src" / "data"

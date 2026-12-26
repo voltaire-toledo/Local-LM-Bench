@@ -6,8 +6,9 @@ ROOT = Path(__file__).resolve().parent.parent
 IS_MAC = sys.platform == "darwin"
 # Runtime switch (schema v3): BENCH_RUNTIME=mlx-lm points every runner at scripts/mlx_shim.py, an Ollama-compatible subset.
 RUNTIME = os.environ.get("BENCH_RUNTIME", "ollama")
-FORMAT = {"ollama": "gguf", "mlx-lm": "mlx"}.get(RUNTIME, "unknown")
-API = os.environ.get("BENCH_API", "http://localhost:11435" if RUNTIME == "mlx-lm" else "http://localhost:11434")
+# BENCH_RUNTIME=llama.cpp points them at scripts/llamacpp_shim.py (TASK-3).
+FORMAT = {"ollama": "gguf", "mlx-lm": "mlx", "llama.cpp": "gguf", "lmstudio": "gguf"}.get(RUNTIME, "unknown")
+API = os.environ.get("BENCH_API", {"mlx-lm": "http://localhost:11435", "llama.cpp": "http://localhost:11436", "lmstudio": "http://localhost:11438"}.get(RUNTIME, "http://localhost:11434"))
 
 
 def _sysctl(name):
@@ -59,7 +60,7 @@ def gpu_procs():
     """Other processes holding GPU memory (detects STT apps, browsers, etc. that skew results)."""
     try:
         out = subprocess.run(["nvidia-smi", "--query-compute-apps=pid,process_name,used_memory", "--format=csv,noheader"], capture_output=True, text=True, timeout=10).stdout
-        return [x.strip() for x in out.strip().splitlines() if x.strip() and "ollama" not in x.lower()]
+        return [x.strip() for x in out.strip().splitlines() if x.strip() and "ollama" not in x.lower() and "llama-server" not in x.lower()]
     except Exception:
         return []
 
@@ -111,7 +112,7 @@ def ollama_ram_mb():
         except Exception:
             return None
     try:
-        out =subprocess.run(["powershell", "-NoProfile", "-Command", "(Get-Process ollama* -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum"], capture_output=True, text=True, timeout=20).stdout.strip()
+        out =subprocess.run(["powershell", "-NoProfile", "-Command", f"(Get-Process {'llama-server' if RUNTIME in ('llama.cpp', 'lmstudio') else 'ollama*'} -ErrorAction SilentlyContinue | Measure-Object WorkingSet64 -Sum).Sum"], capture_output=True, text=True, timeout=20).stdout.strip()
         return round(int(out) / 1048576) if out else None
     except Exception:
         return None
@@ -119,6 +120,13 @@ def ollama_ram_mb():
 
 def ps_split(model):
     """CPU/GPU split from `ollama ps`, matching the exact model name only. MLX: always GPU; size is peak unified memory."""
+    if RUNTIME in ("llama.cpp", "lmstudio"):  # layers on GPU, experts of the first --n-cpu-moe layers on CPU: no single percent split
+        try:
+            with urllib.request.urlopen(API + "/api/ps", timeout=5) as r:
+                ps = json.load(r)
+            return {"cpu": None, "gpu": None, "size_gb": None, "n_cpu_moe": ps.get("n_cpu_moe"), "server_ctx": ps.get("ctx")}
+        except Exception:
+            return None
     if RUNTIME == "mlx-lm":
         try:
             with urllib.request.urlopen(API + "/api/ps", timeout=5) as r:
@@ -141,6 +149,12 @@ def ps_split(model):
             if "100% CPU" in line:
                 return {"cpu": 100, "gpu": 0, "size_gb": gb}
     return None
+
+
+def unload(model):
+    """Free the model between runs (no prompt cache carried over). Ollama: `ollama stop`; llama.cpp shim: cache is off per request."""
+    if RUNTIME == "ollama":
+        subprocess.run(["ollama", "stop", model], capture_output=True)
 
 
 def record_line(rec):

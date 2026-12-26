@@ -167,7 +167,7 @@ def one(model, books, n, size, trial, seed, ctx, step, out):
     predict = 16000 if any(k in model.lower() for k in REASONERS) else 60 * len(qs) + 400
     ctx = max(ctx, int((ctx - 4096) * 1.15) + 4096 + predict)  # room for the real prompt (over nominal) plus the answer budget
     opts = {"num_ctx": ctx, "num_predict": predict, "temperature": 0, "seed": 1, "top_p": 1, "repeat_penalty": 1.0, "presence_penalty": 0, "frequency_penalty": 0, **OVERRIDES}
-    subprocess.run(["ollama", "stop", model], capture_output=True)  # no prompt cache between runs
+    be.unload(model)  # no prompt cache between runs
     rec = {"ts": time.strftime("%Y-%m-%dT%H:%M:%S"), "test": "context-books", "version": "0.4", "gpu_procs": be.gpu_procs(), "profile": LABEL, "model": model, "step": step, "volumes": n,
            "ctx": ctx, "trial": trial, "seed": seed, "books": names, "env": be.static_env(model), "options": opts}
     try:
@@ -189,7 +189,7 @@ def one(model, books, n, size, trial, seed, ctx, step, out):
 def append(out, rec):
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(rec) + chr(10))
+        f.write(be.record_line(rec))
 
 
 def usable(recs):
@@ -205,7 +205,7 @@ def totals(recs):
 
 def run(model, books, step, top, trials, out):
     limit = model_max(model)
-    subprocess.run(["ollama", "stop", model], capture_output=True)
+    be.unload(model)
     base = [one(model, books, 1, BASE_STEP, t, 100 + t, BASE_STEP + 4096, BASE_STEP, out) for t in range(trials)]
     h0, n0 = totals(base)
     if not n0:
@@ -232,7 +232,7 @@ def run(model, books, step, top, trials, out):
                "effective_relative_tokens": relative, "out_of_budget_runs": over, "env": be.static_env(model)}
     append(out, summary)
     print(json.dumps({k: v for k, v in summary.items() if k != "env"}), flush=True)
-    subprocess.run(["ollama", "stop", model], capture_output=True)
+    be.unload(model)
 
 
 def selftest():
@@ -256,7 +256,7 @@ def selftest():
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--models", default="")
-    ap.add_argument("--step", type=int, default=16384)
+    ap.add_argument("--step", type=int, default=32768)
     ap.add_argument("--max", type=int, default=131072)
     ap.add_argument("--trials", type=int, default=5)
     ap.add_argument("--out", default=str(ROOT / "results" / "v2" / "context_books.jsonl"))

@@ -144,7 +144,7 @@ def run_task(model, task, ctx, variant):
         while steps < MAX_STEPS:
             steps += 1
             body, limit, sent = bench_env.with_profile(model, {"model": model, "messages": msgs, "tools": TOOLS, "stream": False, "think": False,
-                     "options": {"num_ctx": ctx, "temperature": 0, "num_predict": 1500}})
+                     "options": {"num_ctx": ctx, "temperature": 0, "num_predict": 16384}})
             r = api(body, limit or 900)
             m = r["message"]; toks += r.get("eval_count", 0)
             msgs.append({k: v for k, v in m.items() if k in ("role", "content", "tool_calls")})
@@ -174,7 +174,7 @@ def run_task(model, task, ctx, variant):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--models", required=True); ap.add_argument("--ctx", type=int, default=16384)
+    ap.add_argument("--models", required=True); ap.add_argument("--ctx", type=int, default=32768)
     ap.add_argument("--only", default=""); ap.add_argument("--variant", default="none")
     a = ap.parse_args()
     only = [x for x in a.only.split(",") if x]
@@ -190,7 +190,7 @@ def main():
             print(model, t["id"], "PASS" if res["pass"] else "FAIL", res.get("steps"), res.get("validity"), res.get("err") or "", flush=True)
             if res.get("no_tool_support"):
                 break
-        subprocess.run(["ollama", "stop", model], capture_output=True)
+        bench_env.unload(model)
 
 
 if __name__ == "__main__":

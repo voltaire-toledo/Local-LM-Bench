@@ -1,6 +1,6 @@
 {
  "schema": 3,
- "generated": "2026-12-06",
+ "generated": "2026-12-10",
  "hardware": {
   "win-rtx3060-12g": {
    "label": "Windows PC, RTX 3060 12 GB, 128 GB RAM",
@@ -1712,12 +1712,10 @@
     ]
    },
    "report": {
-    "verdict": "hold",
-    "headline": "Inconclusive: 10 of 39 answers came back empty under my settings.",
+    "verdict": "non-viable",
+    "headline": "Retired: no quality lead; its one edge was fast long-context reading.",
     "preferred_over": [],
-    "recommended_for": [
-     "Retest once with reasoning enabled and a larger output limit"
-    ],
+    "recommended_for": [],
     "areas": {
      "apps": {
       "level": "measured",
@@ -1744,7 +1742,8 @@
      }
     },
     "caveats": [
-     "The thinking toggle I used does not apply to this model."
+     "The thinking toggle I used does not apply to this model.",
+     "Removed from the test machine on 2026-12-10 and not part of later test rounds. Earlier results are kept; see models/retired.md."
     ]
    },
    "specs": {

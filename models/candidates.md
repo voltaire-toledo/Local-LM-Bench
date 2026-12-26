@@ -26,6 +26,34 @@ Hypothesis "uncensored = more responsive" splits into: (a) speed (expect no chan
 (b) refusal rate on a benign-but-borderline prompt set (expect fewer refusals),
 (c) quality (abliteration often lowers it slightly). Run T1-T7 plus a refusal set on both sides of each pair.
 
+## Qwen4-35B-A3B (added 2026-12-15; source: unsloth.ai/docs/models/qwen4, page dated 2026-12-08)
+Ollama v2 round run 2026-12-15 (110 W): T1/T2 9/9, code-languages 11/12, summarize 54/54, tools 9/9. llama.cpp quants not yet run. Official Ollama tag `qwen4:35b-a3b`; the Unsloth quants below need llama.cpp (master with PR #33626). 35B total, 3B active MoE, 1M ctx,
+hybrid thinking, Apache 2.0. Includes a ~20B n-gram "engram" table that Unsloth ships as a separate shard so it can sit on SSD.
+
+| Plan item | Detail |
+|---|---|
+| Repo | `unsloth/Qwen4-35B-A3B-GGUF` |
+| Low-memory quant | `UD-IQ2_XXS` (23.4 GB download, ~11.9 GB without engram). Unsloth's pick for 12 GB RAM+VRAM class |
+| Engram swap | `--ple engram/Qwen4-35B-A3B-engram-<Q8_0 or IQ4_NL>.gguf_file`; skip the engram shard (last `-0000N-of-` file) when downloading |
+| Offload flags | `--load-mode mmap --lazy-mode on -ot per_layer_token_embd=CPU` (+ `--n-cpu-moe` for experts) |
+| Sampling, thinking | temp 1.0, top_p 0.95, top_k 20, min_p 0.0 |
+| Sampling, non-thinking | `--reasoning off`, temp 0.7, top_p 0.8, top_k 20, min_p 0.0, presence 1.5 |
+| Small quants | IQ1_S/IQ1_M/IQ2_XXS can loop: min_p 0.01, presence 1.5 |
+| MTP | `--spec-type draft-mtp --spec-draft-n-max 2` (head is in every GGUF); depth 3-4 reported slower |
+| Extra | `--moe-cache-mib` GPU expert cache reportedly ~1.8x decode; value not documented, tune it |
+
+Run order (system RAM ~128 GB; community repackages dropped):
+1. Ollama `qwen4:35b-a3b` (official, ~37 GB), standard suite; base pair `qwen3.6:35b-a3b-q4_K_M`.
+2. llama.cpp ladder: `UD-Q4_K_XL` (main), `UD-IQ2_XXS` (low memory), optionally `UD-Q6_K` / `UD-Q8_K_XL`.
+3. Engram A/B: same quant, Q8_0 vs IQ4_NL engram.
+4. Abliterated A/B, same quant on both sides: `orcarouter/Qwen4-35B-A3B-abliterated` or
+   `SiliconBasedWorld/qwen4-35b-a3b-uncensored` (quants, sizes, provenance unchecked; vet in an
+   isolated analysis sandbox first). Standard suite plus a refusal set: review of own code,
+   Azure lab audit against security best practices, defensive hardening questions.
+
+Before running: confirm flags with `llama-server --help` (the `#mix-n-match-the-engram` anchor does not exist;
+the section is "Engram Table Swaps"); check free disk.
+
 ## Non-Ollama needs
 - **Image generation:** Ollama does not generate images. Needs a separate stack (ComfyUI or stable-diffusion.cpp
   with SDXL/Flux GGUF). Decide model after text suite is done.
